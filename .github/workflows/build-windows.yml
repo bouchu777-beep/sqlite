@@ -1,0 +1,35 @@
+name: Windows x64 Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download Source
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64
+
+      - name: Compile
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload Build Files
+        uses: actions/upload-artifact@v7
+        with:
+          name: Windows-x64-Release
+          path: |
+            build/**/*.exe
+            build/**/*.dll
+            build/**/*.lib
+          compression-level: 9
+          if-no-files-found: error
